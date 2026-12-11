@@ -1,6 +1,7 @@
 
 import 'package:flutter/material.dart';
 import '../core/constants/app_colors.dart';
+import 'agenda_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -51,7 +52,15 @@ class HomeScreen extends StatelessWidget {
               _DashboardCard(
                 title: 'Agenda',
                 description: 'Consultez vos cours et horaires.',
-              ),
+                onTap: () {
+                 Navigator.push(
+                 context,
+                  MaterialPageRoute(
+                   builder: (context) => const AgendaScreen(),
+                     ),
+                    );
+                   },
+                  ),
 
               const SizedBox(height: 18),
 
@@ -84,15 +93,19 @@ class HomeScreen extends StatelessWidget {
 class _DashboardCard extends StatelessWidget {
   final String title;
   final String description;
-
+  final VoidCallback? onTap;
   const _DashboardCard({
-    required this.title,
-    required this.description,
+  required this.title,
+  required this.description,
+  this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return InkWell(
+    onTap: onTap,
+    borderRadius: BorderRadius.circular(10),
+    child: Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -120,6 +133,7 @@ class _DashboardCard extends StatelessWidget {
           ),
         ],
       ),
+    ),
     );
   }
 }

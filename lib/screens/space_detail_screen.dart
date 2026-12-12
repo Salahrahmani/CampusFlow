@@ -3,19 +3,32 @@ import 'package:flutter/material.dart';
 import '../core/constants/app_colors.dart';
 
 class SpaceDetailScreen extends StatefulWidget {
-  const SpaceDetailScreen({super.key});
+  final String title;
+  final String type;
+  final int totalSeats;
+  final Set<int> unavailableSeats;
+
+  const SpaceDetailScreen({
+    super.key,
+    required this.title,
+    required this.type,
+    required this.totalSeats,
+    required this.unavailableSeats,
+  });
 
   @override
-  State<SpaceDetailScreen> createState() => _SpaceDetailScreenState();
+  State<SpaceDetailScreen> createState() =>
+      _SpaceDetailScreenState();
 }
 
 class _SpaceDetailScreenState extends State<SpaceDetailScreen> {
   int? selectedSeat;
-
-  final Set<int> unavailableSeats = {3, 6};
   final Set<int> bookedSeats = {};
 
-  int get availablePlaces => 8 - unavailableSeats.length - bookedSeats.length;
+  int get availablePlaces =>
+      widget.totalSeats -
+      widget.unavailableSeats.length -
+      bookedSeats.length;
 
   void reserveSeat() {
     if (selectedSeat == null) return;
@@ -72,18 +85,18 @@ class _SpaceDetailScreenState extends State<SpaceDetailScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    const Text(
-                      'Bibliothèque principale',
-                      style: TextStyle(
+                    Text(
+                      widget.title,
+                      style: const TextStyle(
                         color: AppColors.primary,
                         fontSize: 17,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     const SizedBox(height: 12),
-                    const Text(
-                      'Type : Bibliothèque',
-                      style: TextStyle(
+                    Text(
+                      'Type : ${widget.type}',
+                      style: const TextStyle(
                         color: AppColors.textSecondary,
                         fontSize: 12,
                       ),
@@ -98,7 +111,7 @@ class _SpaceDetailScreenState extends State<SpaceDetailScreen> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'places disponibles $availablePlaces',
+                      'Places disponibles : $availablePlaces',
                       style: const TextStyle(
                         color: AppColors.success,
                         fontWeight: FontWeight.bold,
@@ -146,7 +159,7 @@ class _SpaceDetailScreenState extends State<SpaceDetailScreen> {
               GridView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
-                itemCount: 8,
+                itemCount: widget.totalSeats,
                 gridDelegate:
                     const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 4,
@@ -158,7 +171,7 @@ class _SpaceDetailScreenState extends State<SpaceDetailScreen> {
                   final seatNumber = index + 1;
 
                   final unavailable =
-                      unavailableSeats.contains(seatNumber);
+                      widget.unavailableSeats.contains(seatNumber);
                   final booked = bookedSeats.contains(seatNumber);
                   final selected = selectedSeat == seatNumber;
 
@@ -202,7 +215,8 @@ class _SpaceDetailScreenState extends State<SpaceDetailScreen> {
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: selectedSeat == null ? null : reserveSeat,
+                  onPressed:
+                      selectedSeat == null ? null : reserveSeat,
                   child: const Text('Réserver une place'),
                 ),
               ),

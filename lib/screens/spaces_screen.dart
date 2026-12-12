@@ -3,11 +3,61 @@ import 'package:flutter/material.dart';
 import '../core/constants/app_colors.dart';
 import 'space_detail_screen.dart';
 
-class SpacesScreen extends StatelessWidget {
+class SpacesScreen extends StatefulWidget {
   const SpacesScreen({super.key});
 
   @override
+  State<SpacesScreen> createState() => _SpacesScreenState();
+}
+
+class _SpacesScreenState extends State<SpacesScreen> {
+  final TextEditingController _searchController =
+      TextEditingController();
+
+  String _selectedFilter = 'Bibliothèque';
+
+  final List<Map<String, dynamic>> _spaces = [
+    {
+      'title': 'Bibliothèque principale',
+      'type': 'Bibliothèque',
+      'category': 'Bibliothèque',
+      'seats': 8,
+      'unavailableSeats': [3, 6],
+    },
+    {
+      'title': 'Salle d’étude B02',
+      'type': 'Salle individuelle',
+      'category': 'Salle',
+      'seats': 6,
+      'unavailableSeats': [],
+    },
+  ];
+
+  List<Map<String, dynamic>> get _filteredSpaces {
+    final search = _searchController.text.toLowerCase();
+
+    return _spaces.where((space) {
+      final matchesSearch =
+          space['title'].toString().toLowerCase().contains(search);
+
+      final matchesFilter =
+          _selectedFilter == 'Tous' ||
+          space['category'] == _selectedFilter;
+
+      return matchesSearch && matchesFilter;
+    }).toList();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final spaces = _filteredSpaces;
+
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -28,9 +78,7 @@ class SpacesScreen extends StatelessWidget {
                     ),
                   ),
                   TextButton(
-                    onPressed: () {
-                      Navigator.pop(context);
-                    },
+                    onPressed: () => Navigator.pop(context),
                     child: const Text('Retour >'),
                   ),
                 ],
@@ -39,6 +87,8 @@ class SpacesScreen extends StatelessWidget {
               const SizedBox(height: 16),
 
               TextField(
+                controller: _searchController,
+                onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
                   hintText: 'Rechercher un espace...',
                   prefixIcon: const Icon(Icons.search),
@@ -56,39 +106,75 @@ class SpacesScreen extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  _SpaceFilter(label: 'Groupe'),
-                  _SpaceFilter(label: 'Salle'),
+                  _SpaceFilter(
+                    label: 'Groupe',
+                    selected: _selectedFilter == 'Groupe',
+                    onTap: () {
+                      setState(() {
+                        _selectedFilter = 'Groupe';
+                      });
+                    },
+                  ),
+                  _SpaceFilter(
+                    label: 'Salle',
+                    selected: _selectedFilter == 'Salle',
+                    onTap: () {
+                      setState(() {
+                        _selectedFilter = 'Salle';
+                      });
+                    },
+                  ),
                   _SpaceFilter(
                     label: 'Bibliothèque',
-                    selected: true,
+                    selected: _selectedFilter == 'Bibliothèque',
+                    onTap: () {
+                      setState(() {
+                        _selectedFilter = 'Bibliothèque';
+                      });
+                    },
                   ),
                 ],
               ),
 
               const SizedBox(height: 24),
 
-              _SpaceCard(
-                title: 'Bibliothèque principale',
-                type: 'Bibliothèque',
-                availablePlaces: 18,
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) =>
-                          const SpaceDetailScreen(),
-                    ),
-                  );
-                },
-              ),
+              ...spaces.map((space) {
+                final unavailable =
+    List<int>.from(space['unavailableSeats']);
 
-              const SizedBox(height: 18),
+                final available =
+    (space['seats'] as int) - unavailable.length;
 
-              _SpaceCard(
-                title: 'Salle d’étude B02',
-                type: 'Salle individuelle',
-                availablePlaces: 6,
-              ),
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 18),
+                  child: _SpaceCard(
+                    title: space['title'],
+                    type: space['type'],
+                    availablePlaces: available,
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => SpaceDetailScreen(
+                            title: space['title'],
+                            type: space['type'],
+                            totalSeats: space['seats'],
+                            unavailableSeats: unavailable.toSet(),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                );
+              }),
+
+              if (spaces.isEmpty)
+                const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(24),
+                    child: Text('Aucun espace trouvé.'),
+                  ),
+                ),
             ],
           ),
         ),
@@ -100,31 +186,37 @@ class SpacesScreen extends StatelessWidget {
 class _SpaceFilter extends StatelessWidget {
   final String label;
   final bool selected;
+  final VoidCallback onTap;
 
   const _SpaceFilter({
     required this.label,
-    this.selected = false,
+    required this.selected,
+    required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 12,
-        vertical: 9,
-      ),
-      decoration: BoxDecoration(
-        color: selected
-            ? AppColors.primary
-            : AppColors.cardBackground,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          color: selected ? Colors.white : AppColors.primary,
-          fontSize: 10,
-          fontWeight: FontWeight.bold,
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 9,
+        ),
+        decoration: BoxDecoration(
+          color: selected
+              ? AppColors.primary
+              : AppColors.cardBackground,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: selected ? Colors.white : AppColors.primary,
+            fontSize: 10,
+            fontWeight: FontWeight.bold,
+          ),
         ),
       ),
     );
@@ -135,13 +227,13 @@ class _SpaceCard extends StatelessWidget {
   final String title;
   final String type;
   final int availablePlaces;
-  final VoidCallback? onTap;
+  final VoidCallback onTap;
 
   const _SpaceCard({
     required this.title,
     required this.type,
     required this.availablePlaces,
-    this.onTap,
+    required this.onTap,
   });
 
   @override
@@ -167,9 +259,7 @@ class _SpaceCard extends StatelessWidget {
                 fontWeight: FontWeight.bold,
               ),
             ),
-
             const SizedBox(height: 8),
-
             Text(
               'Type : $type',
               style: const TextStyle(
@@ -177,19 +267,15 @@ class _SpaceCard extends StatelessWidget {
                 fontSize: 11,
               ),
             ),
-
             const SizedBox(height: 16),
-
             Text(
-              'places disponibles $availablePlaces',
+              'Places disponibles : $availablePlaces',
               style: const TextStyle(
                 color: AppColors.success,
                 fontSize: 12,
               ),
             ),
-
             const SizedBox(height: 16),
-
             const Text(
               'Voir le détail ›',
               style: TextStyle(

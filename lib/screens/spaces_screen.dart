@@ -1,7 +1,7 @@
 
 import 'package:flutter/material.dart';
 import '../core/constants/app_colors.dart';
-
+import 'space_detail_screen.dart';
 
 class SpacesScreen extends StatelessWidget {
   const SpacesScreen({super.key});
@@ -71,6 +71,15 @@ class SpacesScreen extends StatelessWidget {
                 title: 'Bibliothèque principale',
                 type: 'Bibliothèque',
                 availablePlaces: 18,
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) =>
+                          const SpaceDetailScreen(),
+                    ),
+                  );
+                },
               ),
 
               const SizedBox(height: 18),
@@ -126,65 +135,71 @@ class _SpaceCard extends StatelessWidget {
   final String title;
   final String type;
   final int availablePlaces;
+  final VoidCallback? onTap;
 
   const _SpaceCard({
     required this.title,
     required this.type,
     required this.availablePlaces,
+    this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.cardBackground,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Text(
-            title,
-            style: const TextStyle(
-              color: AppColors.primary,
-              fontSize: 15,
-              fontWeight: FontWeight.bold,
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(10),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppColors.cardBackground,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Text(
+              title,
+              style: const TextStyle(
+                color: AppColors.primary,
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
+              ),
             ),
-          ),
 
-          const SizedBox(height: 8),
+            const SizedBox(height: 8),
 
-          Text(
-            'Type : $type',
-            style: const TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 11,
+            Text(
+              'Type : $type',
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 11,
+              ),
             ),
-          ),
 
-          const SizedBox(height: 16),
+            const SizedBox(height: 16),
 
-          Text(
-            'places disponibles $availablePlaces',
-            style: const TextStyle(
-              color: AppColors.success,
-              fontSize: 12,
+            Text(
+              'places disponibles $availablePlaces',
+              style: const TextStyle(
+                color: AppColors.success,
+                fontSize: 12,
+              ),
             ),
-          ),
 
-          const SizedBox(height: 16),
+            const SizedBox(height: 16),
 
-          const Text(
-            'Voir le détail ›',
-            style: TextStyle(
-              color: AppColors.primary,
-              fontSize: 13,
-              fontWeight: FontWeight.bold,
+            const Text(
+              'Voir le détail ›',
+              style: TextStyle(
+                color: AppColors.primary,
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

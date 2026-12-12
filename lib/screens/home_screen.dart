@@ -4,6 +4,7 @@ import '../core/constants/app_colors.dart';
 import 'agenda_screen.dart';
 import 'tasks_screen.dart';
 import 'spaces_screen.dart';
+import 'resources_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -97,9 +98,17 @@ class HomeScreen extends StatelessWidget {
               const SizedBox(height: 18),
 
               _DashboardCard(
-                title: 'Ressources',
-                description: 'Accédez à vos ressources académiques.',
-              ),
+  title: 'Ressources',
+  description: 'Accédez à vos ressources académiques.',
+  onTap: () {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const ResourcesScreen(),
+      ),
+    );
+  },
+),
             ],
           ),
         ),

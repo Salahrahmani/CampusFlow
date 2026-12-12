@@ -167,15 +167,23 @@ class _TasksScreenState extends State<TasksScreen> {
                   padding: const EdgeInsets.only(bottom: 16),
                   child: _TaskCard(
                     task: task,
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) =>
-                              const TaskDetailScreen(),
-                        ),
-                      );
-                    },
+                    onTap: () async {
+  final result = await Navigator.push<bool>(
+    context,
+    MaterialPageRoute(
+      builder: (context) => TaskDetailScreen(
+        task: task,
+      ),
+    ),
+  );
+
+  if (!mounted) return;
+
+  if (result == true) {
+    setState(() {});
+    _showMessage('Tâche marquée comme terminée !');
+  }
+},
                     onEdit: () => _editTask(task),
                     onToggle: () {
                       setState(() {

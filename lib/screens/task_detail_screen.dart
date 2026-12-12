@@ -1,12 +1,32 @@
 
 import 'package:flutter/material.dart';
 import '../core/constants/app_colors.dart';
+import '../models/task_model.dart';
 
-class TaskDetailScreen extends StatelessWidget {
-  const TaskDetailScreen({super.key});
+class TaskDetailScreen extends StatefulWidget {
+  final TaskModel task;
+
+  const TaskDetailScreen({
+    super.key,
+    required this.task,
+  });
+
+  @override
+  State<TaskDetailScreen> createState() =>
+      _TaskDetailScreenState();
+}
+
+class _TaskDetailScreenState extends State<TaskDetailScreen> {
+  String get _formattedDate {
+    final date = widget.task.deadline;
+
+    return '${date.day}/${date.month}/${date.year}';
+  }
 
   @override
   Widget build(BuildContext context) {
+    final task = widget.task;
+
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -47,9 +67,10 @@ class TaskDetailScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    const Text(
-                      'TP de programmation',
-                      style: TextStyle(
+                    Text(
+                      task.title,
+                      textAlign: TextAlign.right,
+                      style: const TextStyle(
                         color: AppColors.primary,
                         fontSize: 17,
                         fontWeight: FontWeight.bold,
@@ -68,10 +89,12 @@ class TaskDetailScreen extends StatelessWidget {
 
                     const SizedBox(height: 6),
 
-                    const Text(
-                      'Réaliser les exercices demandés en programmation.',
+                    Text(
+                      task.description.isEmpty
+                          ? 'Aucune description.'
+                          : task.description,
                       textAlign: TextAlign.right,
-                      style: TextStyle(fontSize: 13),
+                      style: const TextStyle(fontSize: 13),
                     ),
 
                     const Divider(
@@ -81,23 +104,29 @@ class TaskDetailScreen extends StatelessWidget {
 
                     _TaskInfo(
                       label: 'Échéance',
-                      value: '30 octobre 2026',
+                      value: _formattedDate,
                     ),
 
                     const SizedBox(height: 16),
 
                     _TaskInfo(
                       label: 'Priorité',
-                      value: 'Élevée',
-                      valueColor: AppColors.warning,
+                      value: task.priority,
+                      valueColor: task.priority == 'Élevée'
+                          ? AppColors.warning
+                          : AppColors.textPrimary,
                     ),
 
                     const SizedBox(height: 16),
 
                     _TaskInfo(
                       label: 'Statut',
-                      value: 'En cours',
-                      valueColor: Colors.black,
+                      value: task.isCompleted
+                          ? 'Terminée'
+                          : 'En cours',
+                      valueColor: task.isCompleted
+                          ? AppColors.success
+                          : AppColors.textPrimary,
                     ),
                   ],
                 ),
@@ -108,14 +137,20 @@ class TaskDetailScreen extends StatelessWidget {
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Fonctionnalité à implémenter.'),
-                      ),
-                    );
-                  },
-                  child: const Text('Marquer comme terminée'),
+                  onPressed: task.isCompleted
+                      ? null
+                      : () {
+                          setState(() {
+                            task.isCompleted = true;
+                          });
+
+                          Navigator.pop(context, true);
+                        },
+                  child: Text(
+                    task.isCompleted
+                        ? 'Tâche terminée'
+                        : 'Marquer comme terminée',
+                  ),
                 ),
               ),
             ],

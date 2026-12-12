@@ -1,6 +1,7 @@
 
 import 'package:flutter/material.dart';
 import '../core/constants/app_colors.dart';
+import 'task_detail_screen.dart';
 
 class TasksScreen extends StatelessWidget {
   const TasksScreen({super.key});
@@ -64,12 +65,19 @@ class TasksScreen extends StatelessWidget {
               const SizedBox(height: 30),
 
               _TaskCard(
-                title: 'TP de programmation',
-                deadline: 'Échéance : 30 octobre',
-                priority: 'Priorité élevée',
-                priorityColor: AppColors.warning,
-              ),
-
+  title: 'TP de programmation',
+  deadline: 'Échéance : 30 octobre',
+  priority: 'Priorité élevée',
+  priorityColor: AppColors.warning,
+  onTap: () {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const TaskDetailScreen(),
+      ),
+    );
+  },
+),
               const SizedBox(height: 30),
 
               _TaskCard(
@@ -125,17 +133,21 @@ class _TaskCard extends StatelessWidget {
   final String deadline;
   final String priority;
   final Color priorityColor;
+  final VoidCallback? onTap;
 
-  const _TaskCard({
-    required this.title,
-    required this.deadline,
-    required this.priority,
-    required this.priorityColor,
-  });
-
+ const _TaskCard({
+  required this.title,
+  required this.deadline,
+  required this.priority,
+  required this.priorityColor,
+  this.onTap,
+});
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return InkWell(
+  onTap: onTap,
+  borderRadius: BorderRadius.circular(10),
+  child: Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -171,6 +183,7 @@ class _TaskCard extends StatelessWidget {
           ),
         ],
       ),
+  ),
     );
   }
 }

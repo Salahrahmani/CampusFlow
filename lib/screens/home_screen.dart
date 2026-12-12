@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import '../core/constants/app_colors.dart';
 import 'agenda_screen.dart';
+import 'tasks_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -65,9 +66,17 @@ class HomeScreen extends StatelessWidget {
               const SizedBox(height: 18),
 
               _DashboardCard(
-                title: 'Mes tâches',
-                description: 'Suivez vos travaux à remettre.',
-              ),
+  title: 'Mes tâches',
+  description: 'Suivez vos travaux à remettre.',
+  onTap: () {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const TasksScreen(),
+      ),
+    );
+  },
+),
 
               const SizedBox(height: 18),
 

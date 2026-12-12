@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/constants/app_colors.dart';
 import 'agenda_screen.dart';
 import 'tasks_screen.dart';
+import 'spaces_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -81,9 +82,17 @@ class HomeScreen extends StatelessWidget {
               const SizedBox(height: 18),
 
               _DashboardCard(
-                title: 'Espaces d’étude',
-                description: 'Trouvez une place disponible.',
-              ),
+  title: 'Espaces d’étude',
+  description: 'Trouvez une place disponible.',
+  onTap: () {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const SpacesScreen(),
+      ),
+    );
+  },
+),
 
               const SizedBox(height: 18),
 
